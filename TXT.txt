@@ -1,0 +1,70 @@
+git clone https://github.com/PX4/PX4-Autopilot.git --recursive
+
+bash ./PX4-Autopilot/Tools/setup/ubuntu.sh
+
+
+
+https://docs.beagleboard.org/projects/librobotcontrol/page_installation.html#installation
+
+am335x-debian-11.7-iot-armhf-2023-09-02-4gb.img.xz
+
+
+sudo apt install gcc-10-arm-linux-gnueabihf g++-10-arm-linux-gnueabihf
+
+
+ln -s /usr/bin/arm-linux-gnueabihf-gcc-10 /usr/bin/arm-linux-gnueabihf-gcc
+ln -s /usr/bin/arm-linux-gnueabihf-g++-10 /usr/bin/arm-linux-gnueabihf-g++
+ln -s /usr/bin/arm-linux-gnueabihf-gcc-ar-10 /usr/bin/arm-linux-gnueabihf-gcc-ar
+ln -s /usr/bin/arm-linux-gnueabihf-gcc-nm-10 /usr/bin/arm-linux-gnueabihf-gcc-nm
+ln -s /usr/bin/arm-linux-gnueabihf-gcc-ranlib-10 /usr/bin/arm-linux-gnueabihf-gcc-ranlib
+
+
+
+sudo rm   /usr/bin/arm-linux-gnueabihf-gcc
+sudo rm   /usr/bin/arm-linux-gnueabihf-g++
+sudo rm   /usr/bin/arm-linux-gnueabihf-gcc-ar
+sudo rm   /usr/bin/arm-linux-gnueabihf-gcc-nm
+sudo rm   /usr/bin/arm-linux-gnueabihf-gcc-ranlib
+
+
+
+cd /home/debian/px4
+sudo ./bin/px4 -s px4.config
+
+make beaglebone_blue_default
+
+pip3 install -r Tools/setup/requirements.txt 
+
+docker build -t px4-cross-armhf .
+
+docker run --rm -it -v /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot:/px4 px4-cross-armhf bash
+
+
+docker run -it --rm -p 2222:22 px4-dev-vscode
+    
+docker run -it --rm -p 8080:8080 px4-cross-armhf 
+
+rsync -avh --progress \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/bin/ \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/etc/ \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/ROMFS/ \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/parameters.json \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/parameters.xml \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/boardconfig \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/build/beaglebone_blue_default/actuators.json \
+    /home/ubuntu/Projects/beaglebone_flight/PX4-Autopilot/posix-configs/bbblue/px4.config \
+    debian@192.168.7.2:/home/debian/px4/
+
+
+
+cd /px4/PX4-Autopilot/build/beaglebone_blue_default/platforms/posix && rsync -arh --progress /px4/PX4-Autopilot/build/beaglebone_blue_default/bin /px4/PX4-Autopilot/posix-configs/bbblue/*.config /px4/PX4-Autopilot/build/beaglebone_blue_default/etc debian@beaglebone.lan:/home/debian/px4
+
+
+
+docker run -it \
+  -p 8089:8080 \
+  -v ~/.code-server:/home/vscode/.local/share/code-server \
+  -v ~/Projects/beaglebone_flight2:/px4 \
+  px4-cross-armhf
+  
+  
